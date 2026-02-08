@@ -1,0 +1,429 @@
+{
+  "serviceName": "Hedra",
+  "baseUrl": "https://api.hedra.com/web-app/public",
+  "authentication": {
+    "type": "apiKey",
+    "location": "header",
+    "parameterName": "X-API-Key"
+  },
+  "endpoints": [
+    {
+      "name": "list_models",
+      "displayName": "List Models",
+      "description": "Lists available AI models for video, audio, and image generation",
+      "method": "GET",
+      "path": "/models",
+      "parameters": [
+        {
+          "name": "types",
+          "type": "array",
+          "required": false,
+          "description": "Filter models by type",
+          "location": "query"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Array of available models"
+        }
+      }
+    },
+    {
+      "name": "list_assets",
+      "displayName": "List Assets",
+      "description": "Lists user assets including images, audio, video, and voice files",
+      "method": "GET",
+      "path": "/assets",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Type of assets to list",
+          "location": "query",
+          "enum": ["text", "image", "audio", "video", "voice"]
+        },
+        {
+          "name": "ids",
+          "type": "array",
+          "required": false,
+          "description": "Filter by specific asset IDs",
+          "location": "query"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Array of asset objects"
+        }
+      }
+    },
+    {
+      "name": "create_asset",
+      "displayName": "Create Asset",
+      "description": "Creates a new asset placeholder for uploading files",
+      "method": "POST",
+      "path": "/assets",
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Name of the asset",
+          "location": "body"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Type of the asset",
+          "location": "body",
+          "enum": ["text", "image", "audio", "video", "voice"]
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Created asset with id and upload_url"
+        }
+      }
+    },
+    {
+      "name": "upload_asset",
+      "displayName": "Upload Asset",
+      "description": "Uploads a file to an existing asset using multipart form data",
+      "method": "POST",
+      "path": "/assets/{id}/upload",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Asset ID to upload to",
+          "location": "path"
+        },
+        {
+          "name": "file",
+          "type": "file",
+          "required": true,
+          "description": "File to upload (base64 encoded)",
+          "location": "body"
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": true,
+          "description": "Original filename",
+          "location": "body"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Uploaded asset object"
+        }
+      }
+    },
+    {
+      "name": "list_generations",
+      "displayName": "List Generations",
+      "description": "Lists generation jobs with pagination and filtering options",
+      "method": "GET",
+      "path": "/generations",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": false,
+          "description": "Filter by generation type",
+          "location": "query",
+          "enum": ["text", "image", "audio", "video", "voice"]
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "required": false,
+          "description": "Filter generations created before this date",
+          "location": "query"
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "required": false,
+          "description": "Filter generations created after this date",
+          "location": "query"
+        },
+        {
+          "name": "prompt_query",
+          "type": "string",
+          "required": false,
+          "description": "Search by prompt text",
+          "location": "query"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "description": "Number of results per page",
+          "location": "query",
+          "default": 100
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "description": "Offset for pagination",
+          "location": "query",
+          "default": 0
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Paginated list of generations"
+        }
+      }
+    },
+    {
+      "name": "generate_video",
+      "displayName": "Generate Video",
+      "description": "Generates a video from text prompt, image, and optional audio using AI models",
+      "method": "POST",
+      "path": "/generations",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Generation type",
+          "location": "body",
+          "default": "video"
+        },
+        {
+          "name": "ai_model_id",
+          "type": "string",
+          "required": true,
+          "description": "ID of the AI model to use",
+          "location": "body"
+        },
+        {
+          "name": "text_prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the video",
+          "location": "body"
+        },
+        {
+          "name": "start_keyframe_id",
+          "type": "string",
+          "required": false,
+          "description": "ID of the image asset to use as start keyframe",
+          "location": "body"
+        },
+        {
+          "name": "start_keyframe_url",
+          "type": "string",
+          "required": false,
+          "description": "URL of image to use as start keyframe",
+          "location": "body"
+        },
+        {
+          "name": "end_keyframe_id",
+          "type": "string",
+          "required": false,
+          "description": "ID of the image asset to use as end keyframe",
+          "location": "body"
+        },
+        {
+          "name": "audio_id",
+          "type": "string",
+          "required": false,
+          "description": "ID of the audio asset to use",
+          "location": "body"
+        },
+        {
+          "name": "resolution",
+          "type": "string",
+          "required": false,
+          "description": "Video resolution (e.g., 540p, 720p)",
+          "location": "body"
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "description": "Video aspect ratio (e.g., 16:9, 9:16, 1:1)",
+          "location": "body"
+        },
+        {
+          "name": "duration_ms",
+          "type": "number",
+          "required": false,
+          "description": "Video duration in milliseconds",
+          "location": "body"
+        },
+        {
+          "name": "batch_size",
+          "type": "number",
+          "required": false,
+          "description": "Number of video variations to generate (1-8)",
+          "location": "body",
+          "default": 1
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Generation response with job ID and status"
+        }
+      }
+    },
+    {
+      "name": "generate_text_to_speech",
+      "displayName": "Generate Text to Speech",
+      "description": "Generates audio from text using text-to-speech",
+      "method": "POST",
+      "path": "/generations",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Generation type",
+          "location": "body",
+          "default": "text_to_speech"
+        },
+        {
+          "name": "voice_id",
+          "type": "string",
+          "required": true,
+          "description": "ID of the voice to use",
+          "location": "body"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Text to convert to speech",
+          "location": "body"
+        },
+        {
+          "name": "model_id",
+          "type": "string",
+          "required": false,
+          "description": "ID of the TTS model to use",
+          "location": "body"
+        },
+        {
+          "name": "stability",
+          "type": "number",
+          "required": false,
+          "description": "Voice stability (0-1)",
+          "location": "body",
+          "default": 1
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "Speech speed multiplier",
+          "location": "body",
+          "default": 1
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": false,
+          "description": "Language code or 'auto'",
+          "location": "body",
+          "default": "auto"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Generation response with job ID and status"
+        }
+      }
+    },
+    {
+      "name": "generate_image",
+      "displayName": "Generate Image",
+      "description": "Generates an image from a text prompt",
+      "method": "POST",
+      "path": "/generations",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "Generation type",
+          "location": "body",
+          "default": "image"
+        },
+        {
+          "name": "text_prompt",
+          "type": "string",
+          "required": true,
+          "description": "Text prompt describing the image",
+          "location": "body"
+        },
+        {
+          "name": "ai_model_id",
+          "type": "string",
+          "required": false,
+          "description": "ID of the image model to use",
+          "location": "body"
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "string",
+          "required": false,
+          "description": "Image aspect ratio (1:1, 16:9, 9:16)",
+          "location": "body",
+          "enum": ["1:1", "16:9", "9:16"]
+        },
+        {
+          "name": "seed",
+          "type": "number",
+          "required": false,
+          "description": "Seed for reproducible generation",
+          "location": "body"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Generation response with job ID and status"
+        }
+      }
+    },
+    {
+      "name": "get_generation_status",
+      "displayName": "Get Generation Status",
+      "description": "Gets the status of a generation job including progress and download URLs",
+      "method": "GET",
+      "path": "/generations/{generation_id}/status",
+      "parameters": [
+        {
+          "name": "generation_id",
+          "type": "string",
+          "required": true,
+          "description": "ID of the generation to check",
+          "location": "path"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Generation status with progress and URLs"
+        }
+      }
+    },
+    {
+      "name": "get_credits",
+      "displayName": "Get Credits",
+      "description": "Gets the current credit balance and usage information",
+      "method": "GET",
+      "path": "/billing/credits",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Credit balance information"
+        }
+      }
+    }
+  ]
+}
